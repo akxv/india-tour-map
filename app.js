@@ -169,7 +169,7 @@ function start3D(){
 }
 
 /* ---------- pictures ---------- */
-const VOTE_URL='';/* address of the vote counter; empty means preview */
+const VOTE_URL='https://script.google.com/macros/s/AKfycbwYXA7IjnVmlj57snAllmV6BhwOxzsVTLTDBwWE4zQf_hkfh10PnKBc-BdlT-fSd84/exec';/* address of the vote counter; empty means preview */
 const enc=encodeURIComponent,B='https://upload.wikimedia.org/wikipedia/commons/';
 const url=(f,w,full)=>{const n=enc(f.slice(3)),h=f[0]+'/'+f.slice(0,2)+'/'+n;if(full&&full<=w&&!/\.tiff?$/i.test(f))return B+h;return B+'thumb/'+h+'/'+(/\.tiff?$/i.test(f)?'lossy-page1-'+w+'px-'+n+'.jpg':w+'px-'+n)};
 const page=f=>'https://commons.wikimedia.org/wiki/File:'+enc(f.slice(3));
