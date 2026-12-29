@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>India and Nepal in 3D</title>
+<meta name="claude:search" content="An interactive 3D travel map of India and Nepal with 52 places to visit, from Srinagar, Shimla and Darjeeling to Kathmandu, Hampi and Kanyakumari. Tap a place or a state and its pictures pop up in 3D with best months, days needed and how to reach. Search, filter by region, month or type, and plan a trip. A bright paper-cut tabletop map; also a tourism map or trip planner.">
+<meta name="description" content="52 places in India and Nepal on a 3D map. Tap one, see its photos and top 10 spots, then vote."><meta property="og:type" content="website"><meta property="og:title" content="Where should we go next?"><meta property="og:description" content="Tap a place on the 3D map, see its photos and top 10 spots, then vote."><meta property="og:url" content="https://akxv.github.io/india-tour-map/"><meta property="og:image" content="https://akxv.github.io/india-tour-map/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* A sunlit tabletop model: turquoise sea, land in spice-market colours, one dark teal ink */
+:root{color-scheme:light;--sea:#8fd0cf;--ink:#10353b;--soft:#3d6268;--card:#fffdf7;--line:#d9e4e0;--north:#f0a928;--west:#e06a92;--east:#3f9e6e;--south:#e4572e;--nepal:#7b5cc4;--go:#0b6e74}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow:hidden;color-scheme:light}
+h1,h2{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;background:var(--go);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.alt{background:#e4efeb;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#map{position:fixed;inset:0;background:radial-gradient(120% 90% at 45% 35%,#c9ece6 0,#8fd0cf 52%,#5fb3b8 100%)}
+#map canvas{display:block;touch-action:none;outline:0}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:14px;line-height:1;padding:6px 9px;border-radius:9px;background:#fffdf7ee;box-shadow:0 2px 0 #10353b26;pointer-events:auto;will-change:transform;transition:opacity .2s}
+#labels button.off{opacity:0;pointer-events:none}#labels button.dim{opacity:.28}
+#labels button.on{background:var(--ink);color:#fff}
+#labels em{font-style:normal;margin-left:5px;color:#d42a45}#labels em:empty{display:none}#labels svg,.hc svg{width:12px;height:12px;fill:currentColor;vertical-align:-1px;margin-right:2px}#labels button.on em{color:#ffb3c0}.hc{font-style:normal;color:#d42a45;font-size:14px;white-space:nowrap}
+#labels i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#top{position:fixed;left:16px;top:14px;width:min(344px,calc(100% - 32px));pointer-events:none}
+#top>*{pointer-events:auto}
+#top h1,#top p{text-shadow:0 0 10px #a9dcda,0 0 10px #a9dcda,0 0 18px #a9dcda,0 0 3px #a9dcda}#top h1{font-size:clamp(30px,4vw,44px);white-space:nowrap;pointer-events:none}
+#top p{margin:4px 0 10px;color:#1d4a50;font-weight:500;pointer-events:none}
+.find{display:flex;gap:8px}.find input{flex:1;height:46px;border:0;border-radius:12px;padding:0 14px;background:var(--card);box-shadow:0 2px 0 #10353b26;font-size:16px}
+.find .btn{flex:none}
+body.sheeted #top h1,body.sheeted #top p{display:none}
+#zoom{position:fixed;right:14px;top:14px;display:grid;gap:8px}
+#zoom button{width:46px;height:46px;border-radius:12px;background:var(--card);font-size:24px;line-height:1;box-shadow:0 2px 0 #10353b26}
+#chips{position:fixed;left:0;right:0;bottom:0;padding:10px 16px max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button,#chips select{flex:none;height:44px;padding:0 15px;border-radius:22px;background:var(--card);font-weight:700;border:0;box-shadow:0 2px 0 #10353b26}
+#chips button[aria-pressed=true]{color:#fff;background:var(--c,var(--ink))}
+#chips button[data-r=north][aria-pressed=true]{color:var(--ink)}
+#note{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:500;max-width:calc(100% - 32px);transition:opacity .3s}
+#note:empty,#note.off{opacity:0;pointer-events:none}
+#load{position:fixed;inset:auto 0 45%;text-align:center;font-weight:700}
+</style>
+<main>
+<div id="map" aria-hidden="true"></div>
+<div id="load">Building the map</div>
+<div id="labels"></div>
+<div id="top"><h1>India and Nepal in 3D</h1><p>Tap a place, see its photos, then vote.</p>
+<div class="find"><input id="q" type="search" placeholder="Search a place" aria-label="Search a place" autocomplete="off"><button class="btn" id="vbtn">Group votes</button></div></div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Show the whole map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" style="vertical-align:-3px"><path d="M3 11 12 3l9 8M6 9v11h12V9"/></svg></button></div>
+<div id="chips" role="group" aria-label="Filters"></div>
+<div id="note" role="status"></div>
+</main>
+<style>
+.sheet{position:fixed;z-index:5;background:var(--card);display:none;flex-direction:column;right:14px;top:14px;bottom:14px;width:min(440px,42vw);border-radius:20px;box-shadow:0 18px 50px #10353b55;overflow:hidden}
+.sheet.open{display:flex;animation:up .5s cubic-bezier(.2,1,.3,1)}@keyframes up{from{transform:translateY(40%);opacity:0}}.sheet .body{overflow-y:auto;padding:4px 20px 20px;flex:1;overscroll-behavior:contain}
+.sheet h2{font-size:34px;padding-right:48px}.sheet h3{font-size:16px;margin:18px 0 6px}
+.x{position:absolute;right:12px;top:12px;z-index:3;width:44px;height:44px;border-radius:50%;background:#10353b;color:#fff;font-size:24px;line-height:1}
+#deck{perspective:900px;display:flex;flex:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:22px 9% 6px;gap:12px;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 45%,var(--card)) 75%,var(--card))}
+#deck::-webkit-scrollbar{display:none}
+.ph{flex:0 0 100%;scroll-snap-align:center;transform-style:preserve-3d;margin:0}
+.ph .in{animation:pop .95s cubic-bezier(.2,1.25,.35,1) both;transform-origin:50% 100%}
+.ph:nth-child(2) .in{animation-delay:.13s}.ph:nth-child(3) .in{animation-delay:.26s}
+@keyframes pop{0%{transform:translate3d(var(--fx,-60%),40%,-900px) rotateY(-200deg) rotateX(50deg) scale(.1);opacity:0}30%{opacity:1}100%{transform:none}}
+.ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:6px solid #fff;background:#dfeae7;box-shadow:0 12px 24px #10353b4d;cursor:zoom-in}
+.ph figcaption{font-size:14px;line-height:1.35;padding:8px 4px 0}.ph figcaption a{color:var(--soft)}
+.dots{display:flex;justify-content:center;gap:6px;padding:4px 0 8px;flex:none}.dots button{width:30px;height:24px;display:grid;place-items:center}.dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#b9ccc8}.dots [aria-current=true]::before{background:var(--ink);width:22px;border-radius:5px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:6px 0 2px}.months span{font-size:13px;text-align:center;padding:5px 0;border-radius:6px;background:#e9f0ed;color:var(--soft)}.months .y{background:var(--c);color:#fff;font-weight:700}.north .months .y{color:var(--ink)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0}.facts dt{font-weight:700}.facts dd{margin:0}
+.see{margin:0;padding-left:20px}.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.row{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--line)}.row img{width:84px;height:60px;object-fit:cover;border-radius:9px;background:#dfeae7}.row b{display:block;font-size:17px;line-height:1.25}.row span{font-size:14px;color:var(--soft);line-height:1.3;display:block}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}form label{font-weight:700;font-size:15px}form select{display:block;width:100%;height:46px;border-radius:10px;border:1px solid #a9c1bd;background:#fff;padding:0 10px;font-weight:400;font-size:16px}form .btn{grid-column:1/-1}
+ol.trip{list-style:none;padding:0;margin:8px 0;counter-reset:n}.trip li{counter-increment:n;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.trip li::before{content:counter(n);width:32px;height:32px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;font-weight:700}.trip .nm{text-align:left;font-weight:700;font-size:17px}.trip small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.trip .rm{width:44px;height:44px;font-size:22px;color:var(--soft)}
+#place .body{padding:0}.pad{padding:0 20px 24px}.st{color:var(--soft);font-weight:500}.ld{font-size:18px;margin:8px 0 14px}.sheet h3.big{font-size:22px;margin:24px 0 10px}
+.ph button{display:block;width:100%;border-radius:14px;border:5px solid #fff;overflow:hidden;box-shadow:0 14px 28px #10353b59;background:#dfeae7}.ph img{border:0;border-radius:0;box-shadow:none;opacity:0;transition:opacity .5s}.ph img.ok,.ph img[src^=data]{opacity:1}.ph.at img{animation:kb 9s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.14) translate(-1.5%,1.5%)}}
+.allp{width:100%}
+.spots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;perspective:900px}
+.spots li{opacity:0;transform:translateY(60px) rotateX(-38deg) scale(.86);transform-origin:50% 100%}.spots li.in{opacity:1;transform:none;transition:transform .7s cubic-bezier(.2,1.3,.4,1),opacity .4s;transition-delay:calc(var(--i)*90ms)}
+.spots li:first-child{grid-column:1/-1}.spots button{display:block;width:100%;text-align:left}.spots button:disabled{cursor:default}
+.spots .im{display:block;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c));box-shadow:0 6px 14px #10353b33}.spots li:first-child .im{aspect-ratio:16/9}
+.spots img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transform:scale(1.12);transition:opacity .5s,transform 1.4s}.spots img.ok{opacity:1;transform:none}.spots button:hover img.ok{transform:scale(1.07)}
+.spots em{position:absolute;left:8px;top:8px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#fffdf7;display:grid;place-items:center;font:700 16px/1 Mukta,system-ui,sans-serif}
+.spots b{display:block;font-size:17px;line-height:1.2;margin-top:8px}.spots .ds{display:block;font-size:15px;line-height:1.35;color:var(--soft);margin-top:2px}
+#vb{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -6px 18px #10353b26}
+#vb button{min-height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:16px;line-height:1.1;background:#e4efeb;padding:4px 8px;transition:transform .15s,background .2s}#vb button:active{transform:scale(.95)}#vb svg{width:21px;height:21px;fill:currentColor;flex:none}#vb b{min-width:26px;padding:3px 6px;border-radius:12px;background:#ffffffd9;color:var(--ink);font-size:15px}
+#vb [data-v=y]{background:#ffe1e5;color:#b3142f}#vb [data-v=y][aria-pressed=true]{background:#d42a45;color:#fff}#vb [data-v=y][aria-pressed=true] svg{animation:beat .7s}#vb [data-v=n][aria-pressed=true]{background:var(--ink);color:#fff}@keyframes beat{30%{transform:scale(1.6)}60%{transform:scale(.9)}}
+.bit{position:fixed;z-index:30;pointer-events:none}.bit svg{width:26px;height:26px;fill:currentColor;display:block;filter:drop-shadow(0 2px 2px #0003)}
+.vbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:5px 0 4px;background:#e9f0ed}.vbar i{background:#d42a45}.vbar u{background:#9db2b0}
+.cr{padding-left:18px;font-size:15px}.cr li{margin:0 0 8px}.cr a{color:var(--go)}
+#big{position:fixed;inset:0;z-index:20;background:#06191c;display:none}#big.open{display:block}#gs{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}#gs::-webkit-scrollbar{display:none}
+#gs figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always;position:relative;overflow:hidden;display:grid;place-items:center}#gs img{width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.8) rotateY(-25deg);transition:opacity .5s,transform .8s cubic-bezier(.2,1.2,.4,1)}#gs{perspective:1200px}#gs .at img.ok,#gs .at img[src^=data]{opacity:1;transform:none}
+#gs figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 20px max(18px,env(safe-area-inset-bottom));color:#fff;background:linear-gradient(#06191c00,#06191ce6 45%);text-align:center}#gs b{display:block;font:400 28px/1.1 "Rozha One",Georgia,serif}#gs figcaption span{display:block;font-size:17px;margin-top:4px}#gs small{display:block;font-size:13px;color:#c9dcd9;margin-top:6px}
+#gc{position:absolute;left:18px;top:18px;color:#fff;font-weight:700;background:#06191c99;padding:6px 12px;border-radius:14px}#big .ar{position:absolute;top:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:#fffdf7e6;font-size:30px;line-height:1;color:var(--ink)}#big .l{left:12px}#big .r{right:12px}#big .x{background:#fffdf7;color:var(--ink)}
+#np{position:fixed;z-index:24;left:50%;top:10px;transform:translateX(-50%);width:min(430px,calc(100% - 24px));background:#10353b;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px #0006;display:none;line-height:1.35}.noph #np{display:block}#np b{display:block;font-size:17px}#np span{font-size:15px}
+#who{position:fixed;inset:0;z-index:25;background:#06191c99;display:none;place-items:center;padding:20px}#who.open{display:grid}#who form{display:block;background:var(--card);border-radius:20px;padding:22px;width:min(360px,100%);margin:0;animation:pop .6s cubic-bezier(.2,1.25,.35,1)}#who h2{font-size:30px}#who p{margin:6px 0 12px}#who input{width:100%;height:48px;border-radius:12px;border:1px solid #a9c1bd;padding:0 12px;font-size:16px;background:#fff;margin-bottom:10px}#who .btn{width:100%;margin-top:6px}
+@media(max-width:760px){.sheet{left:0;right:0;top:auto;bottom:0;width:auto;height:72dvh;border-radius:20px 20px 0 0}.sheet h2{font-size:29px}#zoom{top:auto;bottom:76px}#top h1{font-size:30px}#top p{margin:2px 0 8px;font-size:15px}.ph img{aspect-ratio:16/9}#deck{padding-top:16px}body.sheeted #chips,body.sheeted #zoom,body.sheeted #top h1,body.sheeted #top p,body.sheeted #top .find{display:none}#labels button{font-size:13px;padding:5px 8px}}
+</style>
+<section class="sheet" id="place" aria-label="Place details"></section>
+<section class="sheet" id="list" aria-label="Places"></section>
+<section class="sheet" id="trip" aria-label="Trip planner"></section>
+<section class="sheet" id="votes" aria-label="Group votes"></section>
+<div id="big" role="dialog" aria-label="Pictures"></div>
+<div id="np" role="alert"><b>Real photos cannot load here</b><span>You are seeing the 3D models instead. Download this file and open it in Chrome, with the internet on.</span></div>
+<div id="who" role="dialog" aria-label="Your name"><form id="wf"><h2>Your name</h2><p>So the group organiser knows who voted. You can skip this.</p><input id="wn" maxlength="40" autocomplete="given-name" aria-label="Your name"><button class="btn">Save</button><button type="button" class="btn alt" id="ws">Skip</button></form></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="geo1.js"></script><script src="geo2.js"></script><script src="data.js"></script><script src="spots1.js"></script><script src="spots2.js"></script>
+<script src="app.js"></script></body></html>
